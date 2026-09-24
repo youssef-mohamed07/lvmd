@@ -255,7 +255,7 @@ export function ExpertisesPage() {
         eyebrow="Le savoir-faire"
         title={<>La précision, <span className="hero-stroke">en pratique.</span></>}
         intro="Deux pôles, un même niveau d’attention. Parcourez les services LVMR et trouvez le point d’entrée qui correspond à votre situation."
-        image={imageSet.groupMethodology}
+        image={imageSet.expertisesHero}
       />
       <section className="py-14 sm:py-20">
         <div className="container">
@@ -483,7 +483,7 @@ export function RealisationsPage() {
               index="01"
               badge="Étude de cas · Publication autorisée"
               title="Remise en état approfondie d’un logement."
-              image={imageSet.environmentIntervention}
+              image={imageSet.realisationsCaseStudy}
               imageAlt="Remise en état d’un logement en cours"
               tone="premium"
               steps={[

@@ -385,7 +385,7 @@ export default function Home() {
           />
           <div className="hero-ambient absolute inset-0" aria-hidden />
 
-          <div className="container relative z-10 grid min-h-[760px] items-center gap-10 pb-12 pt-28 sm:pb-16 sm:pt-32 lg:grid-cols-[.9fr_1.1fr] lg:gap-16 lg:py-32">
+          <div className="container relative z-10 grid min-h-[760px] items-center gap-10 pb-12 pt-28 sm:pb-16 sm:pt-32 lg:py-32">
             <div className="home-hero-copy max-w-[620px]">
               <div className="hero-reveal flex items-center gap-3" style={{ animationDelay: "60ms" }}>
                 <span className="h-px w-9 bg-[#b07e2b]" />
@@ -412,31 +412,6 @@ export default function Home() {
 
               <div className="hero-reveal mt-9 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#202020]/12 pt-5 text-[9px] font-bold uppercase tracking-[.13em] text-[#424242]/75 sm:text-[10px]" style={{ animationDelay: "410ms" }}>
                 <span>LVMR Premium</span><span className="text-[#b07e2b]">•</span><span>LVMR Environnement</span><span className="text-[#b07e2b]">•</span><span>Île-de-France</span>
-              </div>
-            </div>
-
-            <div className="hero-reveal w-full lg:justify-self-end" style={{ animationDelay: "240ms" }}>
-              <div className="hero-visual relative mx-auto h-[520px] w-full max-w-[560px] overflow-hidden rounded-[24px] border border-white/70 bg-white shadow-[0_24px_70px_rgba(32,32,32,.16)] sm:h-[620px] sm:rounded-[30px] lg:h-[590px]">
-                <div className="absolute inset-x-0 top-0 h-[73%] overflow-hidden">
-                  <Image
-                    src={images.homeFeature}
-                    alt="Espace vitré entretenu par LVMR Group"
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 44vw, 90vw"
-                    className="object-cover object-center transition duration-700 hover:scale-[1.025]"
-                  />
-                </div>
-
-                <div className="absolute inset-x-0 bottom-0 flex h-[27%] items-center justify-between gap-6 bg-[#f4f1eb] p-6 text-[#202020] sm:p-8">
-                  <div>
-                    <p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#8b691e] sm:text-[10px]">Une équipe, deux expertises</p>
-                    <p className="mt-2 max-w-[330px] text-[1rem] font-bold leading-snug tracking-[-.02em] sm:text-[1.15rem]">Des équipes coordonnées pour chaque environnement.</p>
-                  </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#ffc547] text-[#202020]"><ShieldCheck size={18} /></span>
-                </div>
-
-                <span className="absolute left-5 top-5 rounded-full border border-white/70 bg-white/90 px-3.5 py-2 text-[9px] font-bold uppercase tracking-[.12em] text-[#424242] backdrop-blur-md sm:text-[10px]">Saint-Germain-en-Laye</span>
               </div>
             </div>
           </div>
