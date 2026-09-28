@@ -156,7 +156,7 @@ export function PageHero({ eyebrow, title, intro, image, backgroundImage, logo, 
   return (
     <section className={`relative overflow-hidden pb-10 pt-24 sm:pb-12 sm:pt-28 lg:pb-14 ${isLight ? "bg-[#f5f5f5] text-[#202020]" : "bg-[#353535] text-white"}`} style={{ "--page-accent": accent } as React.CSSProperties}>
       {backgroundImage && <img src={backgroundImage} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" aria-hidden />}
-      {backgroundImage && isLight && <div className="page-hero-light-scrim pointer-events-none absolute inset-0" aria-hidden />}
+      {backgroundImage && <div className={`${isLight ? "page-hero-light-scrim" : "page-hero-dark-scrim"} pointer-events-none absolute inset-0`} aria-hidden />}
       {!isLight && <div className="hero-grid pointer-events-none absolute inset-0 opacity-25" aria-hidden />}
       <div className="container relative z-10">
         <Breadcrumbs dark={!isLight} current={typeof title === "string" ? title : eyebrow} />

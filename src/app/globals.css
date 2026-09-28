@@ -363,6 +363,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .page-hero-light-scrim {
   background: linear-gradient(90deg, rgba(245, 245, 245, .97) 0%, rgba(245, 245, 245, .9) 38%, rgba(245, 245, 245, .5) 62%, rgba(245, 245, 245, .12) 100%);
 }
+.page-hero-dark-scrim {
+  background: linear-gradient(90deg, rgba(20, 20, 20, .82) 0%, rgba(20, 20, 20, .68) 38%, rgba(20, 20, 20, .28) 62%, rgba(20, 20, 20, .05) 100%);
+}
 .hero-title {
   font-family: "Aftonur", Inter, ui-sans-serif, sans-serif;
   font-size: clamp(2.75rem, 4.8vw, 4.8rem);

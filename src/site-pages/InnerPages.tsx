@@ -650,6 +650,7 @@ export function ContactPage() {
         eyebrow="Contact"
         title={<>Parlons de votre <span className="hero-stroke">besoin.</span></>}
         intro="Vous souhaitez obtenir un devis, organiser une visite technique ou échanger sur une intervention ? Notre équipe vous orientera vers LVMR Premium ou LVMR Environnement."
+        backgroundImage={imageSet.contactHero}
       >
         <CtaChip href="/devis" label="Demander un devis" />
       </PageHero>
