@@ -32,7 +32,11 @@ import {
 } from "lucide-react";
 import { ClientLogosSection, PolesComparison, SectorsSection, TestimonialsSection, ZoneSection } from "@/components/Sections";
 import { SiteFooter } from "@/components/SiteChrome";
-import { allServices, brandSet, imageSet as images } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { QUOTE_FILE_ACCEPT } from "@/lib/devis";
+import { internationalPhone } from "@/lib/contact";
+import { brandSet, imageSet as images } from "@/lib/site";
+import { sendQuote, useQuoteFiles } from "@/lib/useQuoteFiles";
 import { useSiteHeaderScroll } from "@/lib/useSiteHeaderScroll";
 
 /**
@@ -49,6 +53,7 @@ const navItems = [
   ["LVMR Premium", "/premium"],
   ["LVMR Environnement", "/environnement"],
   ["Nos réalisations", "/realisations"],
+  ["Blog", "/blog"],
   ["Contact", "/contact"],
 ];
 
@@ -60,14 +65,6 @@ const needOptions = [
   { id: "sinistre", label: "Après sinistre", hint: "Intervention urgente", icon: ShieldAlert, image: images.environmentIntervention, text: "Méthode, sang-froid et organisation pour reprendre le contrôle rapidement." },
   { id: "technique", label: "Technique & 3D", hint: "Hottes / nuisibles", icon: Wrench, image: images.groupEquipment, text: "Nettoyage technique, dégraissage professionnel, dératisation, désinsectisation et désinfection." },
 ];
-
-const services = allServices.map((service) => ({
-  n: service.number,
-  title: service.shortTitle,
-  group: service.group === "premium" ? "Premium" : "Environnement",
-  text: service.description,
-  image: service.image,
-}));
 
 const steps = [
   ["01", "Analyse du besoin", "Échange initial et visite du site lorsque nécessaire."],
@@ -81,14 +78,6 @@ const proofs = [
   ["Réactivité", "Une prise en charge rapide selon la demande et nos disponibilités."],
   ["Sécurité", "Des équipes encadrées et des équipements adaptés au site."],
   ["Discrétion", "Une organisation pensée pour limiter la gêne occasionnée."],
-];
-
-const faqs = [
-  { q: "Zone d’intervention", a: "Basé à Saint-Germain-en-Laye, LVMR Group intervient principalement à Paris et en Île-de-France. Les autres demandes sont étudiées selon leur nature." },
-  { q: "Comment est préparé le devis ?", a: "Nous analysons le besoin et organisons une visite du site lorsqu’elle est nécessaire pour définir précisément le périmètre." },
-  { q: "Premium ou Environnement", a: "Premium couvre la propreté professionnelle haut de gamme. Environnement prend en charge les opérations techniques, sensibles ou complexes." },
-  { q: "Une demande urgente ?", a: "Contactez directement notre équipe. Nous évaluons la priorité et nos possibilités d’intervention dans les meilleurs délais." },
-  { q: "Quels documents sont remis ?", a: "Selon la prestation, un compte rendu, un rapport photographique, une fiche ou un certificat d’intervention peut être prévu." },
 ];
 
 const homeFieldClass =
@@ -158,7 +147,9 @@ export default function Home() {
   const [formRhythm, setFormRhythm] = useState("");
   const [formMessage, setFormMessage] = useState("");
   const [formConsent, setFormConsent] = useState(false);
-  const [formFiles, setFormFiles] = useState<string[]>([]);
+  const { contact, pages, services: allServices } = useSiteContent();
+  const { faqs } = pages.accueil;
+  const quoteFiles = useQuoteFiles({ replace: true });
   const formHoneypotRef = useRef<HTMLInputElement>(null);
   const [serviceGroup, setServiceGroup] = useState<"Premium" | "Environnement">("Premium");
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
@@ -226,7 +217,7 @@ export default function Home() {
     setFormStep(0);
     setFormError("");
     setFormConsent(false);
-    setFormFiles([]);
+    quoteFiles.clear();
     setFormMessage("");
     setFormAddress("");
     setFormSurface("");
@@ -255,38 +246,35 @@ export default function Home() {
       surface: formSurface.trim(),
       rhythm: formRhythm,
       message: formMessage.trim(),
-      files: formFiles,
       consent: formConsent,
       website: formHoneypotRef.current?.value || "",
       source: "Formulaire court — page d’accueil",
     };
     setFormError("");
     setFormLoading(true);
-    try {
-      const response = await fetch("/api/devis", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-      if (!response.ok || !result?.ok) {
-        setFormError(result?.error ?? "L’envoi a échoué. Réessayez ou appelez le 06 71 84 93 41.");
-        return;
-      }
-      setFormSent(true);
-      toast.success("Votre demande a bien été envoyée.", {
-        description: "Un membre de l’équipe LVMR reviendra vers vous.",
-      });
-    } catch {
-      setFormError("Impossible de contacter le serveur. Réessayez ou appelez le 06 71 84 93 41.");
-    } finally {
-      setFormLoading(false);
+    const result = await sendQuote(payload, quoteFiles.files, contact.phone);
+    setFormLoading(false);
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
     }
+    setFormSent(true);
+    toast.success("Votre demande a bien été envoyée.", {
+      description: "Un membre de l’équipe LVMR reviendra vers vous.",
+    });
   };
 
   const selectedNeed = needOptions.find((item) => item.id === need);
   const selectedIndex = Math.max(0, needOptions.findIndex((item) => item.id === need));
-  const visibleServices = services.filter((service) => service.group === serviceGroup);
+  const visibleServices = allServices
+    .map((service) => ({
+      n: service.number,
+      title: service.shortTitle,
+      group: service.group === "premium" ? "Premium" : "Environnement",
+      text: service.description,
+      image: service.image,
+    }))
+    .filter((service) => service.group === serviceGroup);
   const activeService = visibleServices[activeServiceIndex] ?? visibleServices[0];
   const activeServiceFacts = serviceGroup === "Premium"
     ? ["Fréquence adaptée", "Horaires coordonnés", "Contrôle terrain"]
@@ -315,7 +303,7 @@ export default function Home() {
             <BrandMark />
           </Link>
 
-          <nav className="hidden shrink-0 items-center gap-0.5 rounded-full bg-[#202020]/[0.04] p-1 lg:flex" aria-label="Navigation">
+          <nav className="hidden shrink-0 items-center gap-0.5 rounded-full bg-[#202020]/[0.04] p-1 min-[1180px]:flex" aria-label="Navigation">
             {navItems.map(([label, href]) => (
               <Link key={href} href={href} className="nav-link" data-active={location === href}>
                 {label}
@@ -324,8 +312,8 @@ export default function Home() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <a href="tel:+33671849341" className="hidden whitespace-nowrap items-center gap-1.5 px-2 text-[12px] font-bold text-[#202020] xl:inline-flex">
-              <Phone size={14} className="text-[#6b6b6b]" />06 71 84 93 41
+            <a href={`tel:${internationalPhone(contact.phone)}`} className="hidden whitespace-nowrap items-center gap-1.5 px-2 text-[12px] font-bold text-[#202020] min-[1320px]:inline-flex">
+              <Phone size={14} className="text-[#6b6b6b]" />{contact.phone}
             </a>
             <Link
               href="/devis"
@@ -335,7 +323,7 @@ export default function Home() {
             </Link>
             <button
               type="button"
-              className="grid h-11 w-11 place-items-center rounded-full bg-[#202020] text-white lg:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full bg-[#202020] text-white min-[1180px]:hidden"
               aria-label={mobileOpen ? "Fermer" : "Menu"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((v) => !v)}
@@ -365,8 +353,8 @@ export default function Home() {
             >
               Obtenir un devis <ArrowRight size={14} />
             </Link>
-            <a href="tel:+33671849341" className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[#202020]/10 text-[13px] font-bold text-[#202020]">
-              <Phone size={14} />06 71 84 93 41
+            <a href={`tel:${internationalPhone(contact.phone)}`} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[#202020]/10 text-[13px] font-bold text-[#202020]">
+              <Phone size={14} />{contact.phone}
             </a>
           </div>
         )}
@@ -376,7 +364,7 @@ export default function Home() {
         {/* HERO — bright photography with a localized light scrim behind the copy. */}
         <section id="accueil" className="hero-stage relative isolate overflow-hidden bg-[#f5f5f5] text-[#202020]">
           <Image
-            src={images.hero}
+            src={pages.accueil.image}
             alt=""
             fill
             priority
@@ -393,12 +381,12 @@ export default function Home() {
               </div>
 
               <h1 className="hero-title hero-reveal mt-5 max-w-[600px]" style={{ animationDelay: "140ms" }}>
-                L’excellence,
-                <span>en toutes circonstances.</span>
+                {pages.accueil.title}
+                <span>{pages.accueil.highlight}</span>
               </h1>
 
               <p className="hero-reveal mt-6 max-w-[500px] text-[14px] font-medium leading-6 text-[#303030] sm:text-[15px] sm:leading-7" style={{ animationDelay: "230ms" }}>
-                Deux expertises complémentaires pour entretenir vos espaces et répondre aux interventions techniques les plus exigeantes.
+                {pages.accueil.intro}
               </p>
 
               <div className="hero-reveal mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "320ms" }}>
@@ -1116,13 +1104,13 @@ export default function Home() {
                             <span className="mb-2 block text-[12px] font-semibold text-[#202020]">Photographies ou documents</span>
                               <span className={`${homeFieldClass} relative flex min-h-[50px] cursor-pointer items-center gap-2.5 text-[13px] text-[#424242]`}>
                                 <Upload size={15} className="shrink-0 text-[#6b6b6b]" />
-                                <span className="truncate">{formFiles.length > 0 ? formFiles.join(", ") : "Ajouter des photos (optionnel)"}</span>
+                                <span className="truncate">{quoteFiles.preparing ? "Préparation des fichiers…" : quoteFiles.files.length > 0 ? quoteFiles.files.map((file) => file.name).join(", ") : "Photos ou PDF, 4 Mo au total (optionnel)"}</span>
                                 <input
                                   type="file"
                                   multiple
-                                  accept="image/*,.pdf"
+                                  accept={QUOTE_FILE_ACCEPT}
                                   className="absolute inset-0 cursor-pointer opacity-0"
-                                  onChange={(event) => setFormFiles(Array.from(event.target.files ?? []).map((file) => file.name))}
+                                  onChange={async (event) => setFormError(await quoteFiles.add(event.target.files))}
                                 />
                               </span>
                             </label>
@@ -1167,7 +1155,7 @@ export default function Home() {
                           <ChevronLeft size={16} /> Retour
                         </button>
                       ) : (
-                        <p className="text-[12px] leading-5 text-[#9f9f9f]">Saint-Germain-en-Laye · Île-de-France</p>
+                        <p className="text-[12px] leading-5 text-[#9f9f9f]">{contact.city} · Île-de-France</p>
                       )}
 
                       {formStep < devisSteps.length - 1 ? (
@@ -1179,7 +1167,7 @@ export default function Home() {
                           Continuer <ArrowRight size={15} />
                         </button>
                       ) : (
-                        <button type="submit" disabled={formLoading} className="btn btn-primary min-h-[48px] rounded-2xl px-5 disabled:opacity-60">
+                        <button type="submit" disabled={formLoading || quoteFiles.preparing} className="btn btn-primary min-h-[48px] rounded-2xl px-5 disabled:opacity-60">
                           {formLoading ? (
                             <>
                               <Loader2 size={15} className="animate-spin" /> Envoi…

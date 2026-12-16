@@ -17,3 +17,6 @@ yarn-error.log*
 
 # exceeds GitHub 100MB limit
 public/branding/presentation/lvmr-presentation.pdf
+
+# local database (npm run db:local)
+.data/

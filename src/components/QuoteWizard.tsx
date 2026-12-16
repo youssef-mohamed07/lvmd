@@ -1,7 +1,7 @@
 /* LVMR quote flow — wide light stage with left means + option icons. */
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -29,7 +29,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { environmentServices, premiumServices } from "@/lib/site";
+import { QUOTE_FILE_ACCEPT } from "@/lib/devis";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { sendQuote, useQuoteFiles } from "@/lib/useQuoteFiles";
 
 type QuoteData = {
   service: string;
@@ -38,7 +40,6 @@ type QuoteData = {
   surface: string;
   rhythm: string;
   location: string;
-  files: string[];
   name: string;
   company: string;
   phone: string;
@@ -54,7 +55,6 @@ const initialData: QuoteData = {
   surface: "",
   rhythm: "",
   location: "",
-  files: [],
   name: "",
   company: "",
   phone: "",
@@ -220,6 +220,8 @@ export default function QuoteWizard() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const { contact, services } = useSiteContent();
+  const quoteFiles = useQuoteFiles();
   const honeypotRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -235,7 +237,7 @@ export default function QuoteWizard() {
     window.localStorage.setItem(storageKey, JSON.stringify(data));
   }, [data]);
 
-  const update = (key: keyof QuoteData, value: string | boolean | string[]) =>
+  const update = (key: keyof QuoteData, value: string | boolean) =>
     setData((current) => ({ ...current, [key]: value }));
 
   const isLast = step === steps.length - 1;
@@ -267,12 +269,6 @@ export default function QuoteWizard() {
     setStep((current) => Math.max(current - 1, 0));
   };
 
-  const handleFiles = (event: ChangeEvent<HTMLInputElement>) =>
-    update(
-      "files",
-      Array.from(event.target.files ?? []).map((file) => file.name),
-    );
-
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!canContinue) {
@@ -281,26 +277,19 @@ export default function QuoteWizard() {
     }
     setLoading(true);
     setError("");
-    try {
-      const response = await fetch("/api/devis", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: "Formulaire devis — parcours guidé", website: honeypotRef.current?.value || "" }),
-      });
-      const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-      if (!response.ok || !result?.ok) {
-        setError(result?.error ?? "L’envoi a échoué. Réessayez ou appelez le 06 71 84 93 41.");
-        setLoading(false);
-        return;
-      }
-      setLoading(false);
-      setSent(true);
-      window.localStorage.removeItem(storageKey);
-      toast.success("Votre demande a bien été envoyée.");
-    } catch {
-      setLoading(false);
-      setError("Impossible de contacter le serveur. Réessayez ou appelez le 06 71 84 93 41.");
+    const result = await sendQuote(
+      { ...data, source: "Formulaire devis — parcours guidé", website: honeypotRef.current?.value || "" },
+      quoteFiles.files,
+      contact.phone,
+    );
+    setLoading(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    setSent(true);
+    window.localStorage.removeItem(storageKey);
+    toast.success("Votre demande a bien été envoyée.");
   };
 
   const rhythms: { value: string; Icon: LucideIcon }[] =
@@ -317,9 +306,9 @@ export default function QuoteWizard() {
         ];
 
   const detailedServices = data.service === "LVMR Premium"
-    ? premiumServices
+    ? services.filter((service) => service.group === "premium")
     : data.service === "LVMR Environnement"
-      ? environmentServices
+      ? services.filter((service) => service.group === "environnement")
       : [];
 
   if (sent) {
@@ -341,6 +330,7 @@ export default function QuoteWizard() {
               setSent(false);
               setStep(0);
               setData(initialData);
+              quoteFiles.clear();
             }}
             className="mt-7 inline-flex items-center gap-2 text-[13px] font-bold text-[#6b6b6b] transition hover:gap-3"
           >
@@ -524,12 +514,22 @@ export default function QuoteWizard() {
                   <Upload size={18} />
                 </span>
                 <span className="mt-3 text-[14px] font-bold text-[#202020]">Ajouter des fichiers</span>
-                <span className="mt-1 text-[12px] text-[#9f9f9f]">Photos, plans, notes — optionnel</span>
-                <input type="file" multiple className="sr-only" onChange={handleFiles} />
+                <span className="mt-1 text-[12px] text-[#9f9f9f]">{quoteFiles.preparing ? "Préparation des fichiers…" : "Photos ou PDF, 4 Mo au total — optionnel"}</span>
+                <input
+                  type="file"
+                  multiple
+                  accept={QUOTE_FILE_ACCEPT}
+                  className="sr-only"
+                  onChange={async (event) => {
+                    const input = event.currentTarget;
+                    setError(await quoteFiles.add(input.files));
+                    input.value = "";
+                  }}
+                />
               </label>
-              {data.files.length > 0 && (
+              {quoteFiles.files.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {data.files.map((file) => (
+                  {quoteFiles.files.map(({ name: file }) => (
                     <span
                       key={file}
                       className="inline-flex items-center gap-2 rounded-full border border-[#202020]/8 bg-[#f1f1f1] px-3.5 py-2 text-[12px] font-semibold text-[#6b6b6b]"
@@ -537,7 +537,7 @@ export default function QuoteWizard() {
                       {file}
                       <button
                         type="button"
-                        onClick={() => update("files", data.files.filter((item) => item !== file))}
+                        onClick={() => quoteFiles.remove(file)}
                         aria-label={`Retirer ${file}`}
                       >
                         <X size={13} />

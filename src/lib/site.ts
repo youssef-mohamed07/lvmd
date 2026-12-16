@@ -108,4 +108,3 @@ export const processSteps = [
   ["04", "Contrôle et suivi", "Vérification et transmission des documents prévus."],
 ];
 export const sectorPlaceholders = ["Entreprises", "Copropriétés", "Commerces", "ERP", "Gestionnaires de sites"];
-export const findService = (slug: string) => allServices.find((item) => item.slug === slug);

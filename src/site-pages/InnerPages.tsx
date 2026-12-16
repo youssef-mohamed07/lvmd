@@ -7,7 +7,9 @@ import { PageConversionSections, PageFaqSection } from "@/components/PageConvers
 import QuoteWizard from "@/components/QuoteWizard";
 import { GarantiesBand, HottesExtractionSection, PageFinalCta, Pole3DDetailSection, ProcessRail, ReferencesProofSection, RelatedServices, SectionHead, SectorsSection, ServiceGrid, StatsBand, TestimonialsSection, WhyPremiumSection, ZoneSection } from "@/components/Sections";
 import { PageFrame, PageHero, usePageMeta } from "@/components/SiteChrome";
-import { allServices, brandSet, environmentServices, findService, imageSet, premiumServices } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { fullAddress, internationalPhone, type SiteContact } from "@/lib/contact";
+import { brandSet, imageSet } from "@/lib/site";
 import { getServiceConversionContent, pageConversionContent } from "@/lib/pageConversion";
 
 function CtaChip({ href, label, tone = "group" }: { href: string; label: string; tone?: "group" | "premium" | "environnement" }) {
@@ -60,15 +62,16 @@ function EditorialSplit({ eyebrow, title, quote, text, image, imageAlt }: { eyeb
 }
 
 export function PremiumPage() {
+  const { services, pages: { premium: page } } = useSiteContent();
   usePageMeta({ title: "Entreprise de nettoyage professionnel haut de gamme | LVMR Premium", description: "Entretien de bureaux, copropriétés, remises en état et vitrerie en Île-de-France. Découvrez les prestations de LVMR Premium.", path: "/premium", schema: { "@context": "https://schema.org", "@type": "Service", name: "LVMR Premium", areaServed: "Île-de-France" } });
   return (
     <PageFrame>
       <PageHero
         logo={brandSet.premiumHorizontal}
         eyebrow="Propreté professionnelle haut de gamme"
-        title={<>La propreté au rang <span className="hero-stroke">du luxe.</span></>}
-        intro="Des prestations soignées, discrètes et adaptées aux bureaux, copropriétés, résidences et environnements professionnels exigeants."
-        backgroundImage={imageSet.premiumHero}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        backgroundImage={page.image}
         accent="#b07e2b"
         theme="light"
       >
@@ -82,7 +85,7 @@ export function PremiumPage() {
             intro="LVMR Premium accompagne les professionnels et les gestionnaires de sites qui attendent davantage qu’un simple entretien courant. Chaque site fait l’objet d’un périmètre d’intervention défini, de consignes précises et d’un suivi permettant d’assurer la régularité de la prestation."
             accentColor="#b07e2b"
           />
-          <ServiceGrid services={premiumServices} />
+          <ServiceGrid services={services.filter((service) => service.group === "premium")} />
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#202020]/10 pt-5">
             {["Discrétion en site occupé", "Personnel encadré", "Horaires adaptés", "Interlocuteur identifié", "Méthodes par surface"].map((item) => (
               <li key={item} className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.08em] text-[#424242]">
@@ -112,12 +115,13 @@ export function PremiumPage() {
         text="Surface, fréquence souhaitée et contraintes : nous vous proposerons une organisation adaptée et un devis personnalisé."
       />
       <ZoneSection />
-      <PageConversionSections content={pageConversionContent.premium} />
+      <PageConversionSections content={{ ...pageConversionContent.premium, faqs: page.faqs }} />
     </PageFrame>
   );
 }
 
 export function EnvironnementPage() {
+  const { contact, services, pages: { environnement: page } } = useSiteContent();
   usePageMeta({ title: "Nettoyage technique, nuisibles et hottes | LVMR Environnement", description: "Sinistres, logements insalubres, nettoyage industriel, hottes, dératisation, désinsectisation et désinfection en Île-de-France.", path: "/environnement", schema: { "@context": "https://schema.org", "@type": "Service", name: "LVMR Environnement", areaServed: "Île-de-France" } });
   const steps = [
     [MessagesSquare, "Qualifier", "Comprendre le contexte et les zones concernées."],
@@ -132,9 +136,9 @@ export function EnvironnementPage() {
         accent="#7ebcab"
         theme="light"
         eyebrow="Assainir, sécuriser, préserver"
-        title={<>Des situations complexes, <span className="hero-stroke">une réponse maîtrisée.</span></>}
-        intro="Interventions techniques, remises en état, environnements sensibles, nettoyage industriel, dégraissage professionnel et solutions 3D en Île-de-France."
-        backgroundImage={imageSet.environnementHero}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        backgroundImage={page.image}
       >
         <CtaChip href="/devis" label="Demander une expertise" tone="environnement" />
       </PageHero>
@@ -171,7 +175,7 @@ export function EnvironnementPage() {
             intro="Remise en état, nettoyage industriel, extraction et pôle 3D en Île-de-France."
             accentColor="#7ebcab"
           />
-          <ServiceGrid services={environmentServices} />
+          <ServiceGrid services={services.filter((service) => service.group === "environnement")} />
           <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#202020]/10 pt-5">
             {["Diagnostic préalable", "Protocole adapté", "Consignes de sécurité", "Personnel certifié", "Compte rendu remis"].map((item) => (
               <li key={item} className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.07em] text-[#424242]">
@@ -211,7 +215,7 @@ export function EnvironnementPage() {
           </Link>
 
           <a
-            href="tel:+33671849341"
+            href={`tel:${internationalPhone(contact.phone)}`}
             className="group relative flex min-h-[320px] overflow-hidden rounded-[24px] bg-[#202020] text-white shadow-[0_14px_40px_rgba(32,32,32,.12)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_55px_rgba(32,32,32,.2)] sm:min-h-[360px]"
           >
             <img src={imageSet.environmentAfterRequested} alt="" className="absolute inset-0 h-full w-full object-cover opacity-75 transition duration-700 group-hover:scale-[1.04]" />
@@ -238,14 +242,15 @@ export function EnvironnementPage() {
         text="Adresse, surfaces concernées et photographies si possible : une visite technique pourra être proposée afin d’établir un périmètre précis et un devis adapté."
       />
       <ZoneSection />
-      <PageConversionSections content={pageConversionContent.environnement} />
+      <PageConversionSections content={{ ...pageConversionContent.environnement, faqs: page.faqs }} />
     </PageFrame>
   );
 }
 
 export function ExpertisesPage() {
+  const { services, pages: { expertises: page } } = useSiteContent();
   const [group, setGroup] = useState<"all" | "premium" | "environnement">("all");
-  const visible = group === "all" ? allServices : group === "premium" ? premiumServices : environmentServices;
+  const visible = services.filter((service) => group === "all" || service.group === group);
   usePageMeta({ title: "Expertises LVMR Group — Services de propreté et environnement", description: "Explorez les expertises LVMR Premium et LVMR Environnement.", path: "/expertises" });
   const tabs: [typeof group, string][] = [["all", "Tous"], ["premium", "Premium"], ["environnement", "Environnement"]];
   return (
@@ -253,9 +258,9 @@ export function ExpertisesPage() {
       <PageHero
         logo={brandSet.groupHorizontal}
         eyebrow="Le savoir-faire"
-        title={<>La précision, <span className="hero-stroke">en pratique.</span></>}
-        intro="Deux pôles, un même niveau d’attention. Parcourez les services LVMR et trouvez le point d’entrée qui correspond à votre situation."
-        image={imageSet.expertisesHero}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        image={page.image}
       />
       <section className="py-14 sm:py-20">
         <div className="container">
@@ -283,7 +288,7 @@ export function ExpertisesPage() {
       </section>
       <StatsBand />
       <ProcessRail dark />
-      <PageConversionSections content={pageConversionContent.expertises} />
+      <PageConversionSections content={{ ...pageConversionContent.expertises, faqs: page.faqs }} />
     </PageFrame>
   );
 }
@@ -349,7 +354,10 @@ function CaseStudyCard({
   );
 }
 
+const photoSpans = ["md:col-span-7 md:row-span-2", "md:col-span-5", "md:col-span-5", "md:col-span-7", "md:col-span-5"];
+
 export function RealisationsPage() {
+  const page = useSiteContent().pages.realisations;
   usePageMeta({ title: "Nos réalisations | LVMR Group", description: "Des réalisations LVMR Group documentées avec des contenus authentiques et autorisés.", path: "/realisations" });
 
   return (
@@ -357,9 +365,9 @@ export function RealisationsPage() {
       <PageHero
         logo={brandSet.groupHorizontal}
         eyebrow="Références et preuves"
-        title={<>Le réel comme <span className="hero-stroke">meilleure preuve.</span></>}
-        intro="Découvrez des photographies terrain authentiques qui documentent le contexte, l’intervention et le résultat obtenu."
-        backgroundImage={imageSet.realisationsBackground}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        backgroundImage={page.image}
       />
 
       <ReferencesProofSection />
@@ -380,16 +388,10 @@ export function RealisationsPage() {
           </div>
 
           <div className="grid auto-rows-[230px] gap-4 sm:auto-rows-[280px] md:grid-cols-12">
-            {[
-              [imageSet.environmentBefore, "Avant intervention", "État initial du logement", "md:col-span-7 md:row-span-2"],
-              [imageSet.environmentDuringRequested, "Pendant", "Remise en état en cours", "md:col-span-5"],
-              [imageSet.environmentDetail, "Contrôle", "Nettoyage des zones sensibles", "md:col-span-5"],
-              [imageSet.environmentAfter, "Après intervention", "Espace restitué", "md:col-span-7"],
-              [imageSet.groupChecklist, "Traçabilité", "Intervention documentée", "md:col-span-5"],
-            ].map(([src, tag, title, span]) => (
-              <article key={title} className={`group relative overflow-hidden rounded-[24px] bg-[#202020] ${span}`}>
+            {page.photos.map(({ image, tag, title }, index) => (
+              <article key={index} className={`group relative overflow-hidden rounded-[24px] bg-[#202020] ${photoSpans[index % photoSpans.length]}`}>
                 <img
-                  src={src}
+                  src={image}
                   alt={tag}
                   className="h-full w-full object-cover opacity-80 transition duration-1000 group-hover:scale-[1.04]"
                 />
@@ -470,7 +472,7 @@ export function RealisationsPage() {
             <div>
               <p className="eyebrow">Études de cas</p>
               <h2 className="mt-3 text-[clamp(1.8rem,3.4vw,2.8rem)] font-extrabold leading-[1.05] tracking-[-.045em] text-[#202020]">
-                Deux missions, deux contextes.
+                {page.cases.length === 2 ? "Deux missions, deux contextes." : "Nos missions, leurs contextes."}
               </h2>
             </div>
             <p className="max-w-[340px] text-[14px] leading-6 text-[#424242]">
@@ -479,46 +481,32 @@ export function RealisationsPage() {
           </div>
 
           <div className="grid gap-5 lg:gap-6">
-            <CaseStudyCard
-              index="01"
-              badge="Étude de cas · Publication autorisée"
-              title="Remise en état approfondie d’un logement."
-              image={imageSet.realisationsCaseStudy}
-              imageAlt="Remise en état d’un logement en cours"
-              tone="premium"
-              steps={[
-                ["Contexte", "Logement encombré nécessitant une remise en état approfondie et une progression zone par zone."],
-                ["Mission", "Désencombrement, nettoyage des surfaces accessibles et remise en propreté des pièces définies au devis."],
-                ["Organisation", "Équipe dédiée, protocole adapté, contrôle final et restitution des lieux."],
-              ]}
-              footnote="Conformément à nos engagements, le nom, les photos et les circonstances exactes du client ne sont publiés qu’avec son accord écrit."
-            />
-            <CaseStudyCard
-              index="02"
-              reverse
-              badge="Étude de cas · Exemple éditorial"
-              title="Remise en état approfondie d’un laboratoire professionnel."
-              image={imageSet.groupReporting}
-              imageAlt="Remise en état d’un laboratoire professionnel"
-              tone="environnement"
-              steps={[
-                ["Contexte", "Intervention programmée après traitement préalable, dans un environnement nécessitant un nettoyage approfondi."],
-                ["Mission", "Nettoyage du laboratoire, des équipements accessibles, des zones de préparation et des surfaces définies au devis."],
-                ["Organisation", "Planification par zones stériles, contrôles intermédiaires et restitution conforme au protocole convenu."],
-              ]}
-              footnote="Le nom, les photos et les circonstances exactes d’un client ne sont publiés qu’avec son accord écrit."
-            />
+            {page.cases.map((study, index) => (
+              <CaseStudyCard
+                key={index}
+                index={`0${index + 1}`}
+                reverse={index % 2 === 1}
+                badge={study.badge}
+                title={study.title}
+                image={study.image}
+                imageAlt={study.title}
+                tone={index % 2 === 0 ? "premium" : "environnement"}
+                steps={[["Contexte", study.context], ["Mission", study.mission], ["Organisation", study.organisation]]}
+                footnote={study.footnote}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      <PageConversionSections content={pageConversionContent.realisations} />
+      <PageConversionSections content={{ ...pageConversionContent.realisations, faqs: page.faqs }} />
     </PageFrame>
   );
 }
 
 export function GroupePage() {
-  usePageMeta({ title: "Le Groupe | LVMR Group", description: "Découvrez LVMR Group, ses engagements et ses deux pôles spécialisés en Île-de-France.", path: "/groupe", schema: { "@context": "https://schema.org", "@type": "Organization", name: "LVMR Group", areaServed: "Île-de-France", address: "30 bis rue du Vieil Abreuvoir, 78100 Saint-Germain-en-Laye" } });
+  const { contact, pages: { groupe: page } } = useSiteContent();
+  usePageMeta({ title: "Le Groupe | LVMR Group", description: "Découvrez LVMR Group, ses engagements et ses deux pôles spécialisés en Île-de-France.", path: "/groupe", schema: { "@context": "https://schema.org", "@type": "Organization", name: "LVMR Group", areaServed: "Île-de-France", address: fullAddress(contact) } });
   const values = [[Layers, "Exigence", "Des protocoles adaptés et un niveau de qualité constant."], [CalendarCheck, "Réactivité", "Une prise en charge rapide des demandes et des besoins urgents selon nos disponibilités."], [ShieldCheck, "Sécurité", "Des équipes encadrées, des équipements adaptés et le respect des consignes applicables au site."], [Sparkles, "Discrétion", "Des interventions organisées pour limiter la gêne occasionnée à vos collaborateurs, occupants ou clients."], [ClipboardList, "Suivi", "Un interlocuteur identifié et, selon la prestation, un compte rendu, un rapport ou un certificat d’intervention."]] as const;
   const poles = [
     ["01", "LVMR Premium", "Propreté professionnelle haut de gamme pour les bureaux, copropriétés, résidences, commerces et espaces recevant du public : entretien régulier, remise en état et nettoyage de surfaces vitrées.", imageSet.premiumOffice, "/premium", "#ffc547", "Découvrir LVMR Premium"],
@@ -529,9 +517,9 @@ export function GroupePage() {
       <PageHero
         logo={brandSet.groupHorizontal}
         eyebrow="Groupe LVMR"
-        title={<>L'excellence en <span className="hero-stroke">toutes circonstances.</span></>}
-        intro="Deux pôles complémentaires pour répondre à vos besoins de propreté professionnelle et d'interventions techniques spécialisées en Île-de-France."
-        backgroundImage={imageSet.groupHero}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        backgroundImage={page.image}
         accent="#6b6b6b"
         theme="light"
       >
@@ -554,7 +542,7 @@ export function GroupePage() {
               <div className="relative flex min-h-[540px] flex-col justify-between p-6 sm:p-9 lg:min-h-[640px]">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full border border-white/18 bg-[#202020]/55 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.16em] text-white backdrop-blur-md">LVMR Group</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[.12em] text-white/45">Saint-Germain-en-Laye</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[.12em] text-white/45">{contact.city}</span>
                 </div>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[.16em] text-[#9a9a9a]">Une organisation, deux expertises</p>
@@ -615,42 +603,44 @@ export function GroupePage() {
         title={<>Un partenaire pour l’entretien, la remise en état ou une intervention technique ?</>}
         text="Vous recherchez un partenaire pour l’entretien de vos locaux, une remise en état ou une intervention technique spécialisée ? Notre équipe étudie votre demande et vous oriente vers le pôle adapté."
       />
-      <PageConversionSections content={pageConversionContent.groupe} />
+      <PageConversionSections content={{ ...pageConversionContent.groupe, faqs: page.faqs }} />
     </PageFrame>
   );
 }
 
 export function DevisPage() {
+  const page = useSiteContent().pages.devis;
   usePageMeta({ title: "Devis nettoyage professionnel en Île-de-France | LVMR Group", description: "Contactez LVMR Group pour un devis, une visite technique ou une intervention de propreté professionnelle en Île-de-France.", path: "/devis" });
   return (
     <PageFrame>
       <PageHero
         logo={brandSet.groupHorizontal}
         eyebrow="Demander un devis"
-        title={<>Parlons de votre <span className="hero-stroke">besoin.</span></>}
-        intro="Quelques informations nous aideront à comprendre votre environnement et à préparer un échange utile."
-        image={imageSet.premiumOffice}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        image={page.image}
       />
       <section className="bg-[#f5f5f5] py-14 sm:py-20">
         <div className="container">
           <QuoteWizard />
         </div>
       </section>
-      <PageFaqSection title={pageConversionContent.devis.faqTitle} faqs={pageConversionContent.devis.faqs} />
+      <PageFaqSection title={pageConversionContent.devis.faqTitle} faqs={page.faqs} />
     </PageFrame>
   );
 }
 
 export function ContactPage() {
+  const { contact, pages: { contact: page } } = useSiteContent();
   usePageMeta({ title: "Devis nettoyage professionnel en Île-de-France | LVMR Group", description: "Contactez LVMR Group pour un devis, une visite technique ou une intervention de propreté professionnelle en Île-de-France.", path: "/contact" });
   return (
     <PageFrame>
       <PageHero
         logo={brandSet.groupHorizontal}
         eyebrow="Contact"
-        title={<>Parlons de votre <span className="hero-stroke">besoin.</span></>}
-        intro="Vous souhaitez obtenir un devis, organiser une visite technique ou échanger sur une intervention ? Notre équipe vous orientera vers LVMR Premium ou LVMR Environnement."
-        backgroundImage={imageSet.contactHero}
+        title={<>{page.title} <span className="hero-stroke">{page.highlight}</span></>}
+        intro={page.intro}
+        backgroundImage={page.image}
       >
         <CtaChip href="/devis" label="Demander un devis" />
       </PageHero>
@@ -680,20 +670,20 @@ export function ContactPage() {
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/40">Horaires</p>
                     <p className="mt-1 text-[13px] font-semibold leading-6 text-white/80">
-                      Lundi au vendredi · 8 h – 20 h
+                      {contact.hoursWeek}
                       <br />
-                      Samedi · 10 h – 18 h
+                      {contact.hoursSaturday}
                     </p>
                   </div>
                 </div>
 
-                <a href="tel:+33671849341" className="group flex items-start gap-4 transition hover:opacity-90">
+                <a href={`tel:${internationalPhone(contact.phone)}`} className="group flex items-start gap-4 transition hover:opacity-90">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/12 bg-white/[.06] text-[#ffc547] transition group-hover:bg-[#ffc547] group-hover:text-[#202020]">
                     <Phone size={17} />
                   </span>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/40">Téléphone</p>
-                    <p className="mt-1 text-[1.15rem] font-extrabold tracking-[-0.02em] text-white transition group-hover:text-[#ffc547]">06 71 84 93 41</p>
+                    <p className="mt-1 text-[1.15rem] font-extrabold tracking-[-0.02em] text-white transition group-hover:text-[#ffc547]">{contact.phone}</p>
                   </div>
                 </a>
 
@@ -703,8 +693,8 @@ export function ContactPage() {
                   </span>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/40">E-mail</p>
-                    <a href="mailto:contact@lvmr-premium.fr" className="mt-1 block text-[13px] font-semibold text-white/75 transition hover:text-[#ffc547]">contact@lvmr-premium.fr</a>
-                    <a href="mailto:contact@lvmr-environnement.fr" className="mt-1 block text-[13px] font-semibold text-white/75 transition hover:text-[#7ebcab]">contact@lvmr-environnement.fr</a>
+                    <a href={`mailto:${contact.emailPremium}`} className="mt-1 block text-[13px] font-semibold text-white/75 transition hover:text-[#ffc547]">{contact.emailPremium}</a>
+                    <a href={`mailto:${contact.emailEnvironnement}`} className="mt-1 block text-[13px] font-semibold text-white/75 transition hover:text-[#7ebcab]">{contact.emailEnvironnement}</a>
                   </div>
                 </div>
               </div>
@@ -719,9 +709,9 @@ export function ContactPage() {
                   </span>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#6b6b6b]">Siège</p>
-                    <h3 className="mt-1 text-[1.15rem] font-extrabold tracking-[-0.02em] text-[#202020]">30 bis rue du Vieil Abreuvoir</h3>
+                    <h3 className="mt-1 text-[1.15rem] font-extrabold tracking-[-0.02em] text-[#202020]">{contact.street}</h3>
                     <p className="mt-2 max-w-[420px] text-[13px] leading-6 text-[#424242]">
-                      78100 Saint-Germain-en-Laye · Interventions principalement à Paris et en Île-de-France.
+                      {contact.postalCode} {contact.city} · Interventions principalement à Paris et en Île-de-France.
                     </p>
                   </div>
                 </div>
@@ -775,16 +765,17 @@ export function ContactPage() {
         </div>
       </section>
       <ZoneSection />
-      <PageConversionSections content={pageConversionContent.contact} />
+      <PageConversionSections content={{ ...pageConversionContent.contact, faqs: page.faqs }} />
     </PageFrame>
   );
 }
 
 export function ServiceDetailPage({ slug }: { slug: string }) {
-  const service = findService(slug);
+  const { contact, services } = useSiteContent();
+  const service = services.find((item) => item.slug === slug);
   usePageMeta(service ? { title: `${service.title} — LVMR Group`, description: service.description, path: `/${service.group}/${service.slug}`, schema: { "@context": "https://schema.org", "@type": "Service", name: service.title, description: service.description, provider: { "@type": "Organization", name: "LVMR Group" }, areaServed: "Île-de-France" } } : { title: "Page introuvable — LVMR Group", description: "La page demandée n’a pas été trouvée.", path: "/404" });
   if (!service) return <NotFoundPage />;
-  const related = allServices.filter((item) => item.group === service.group && item.slug !== service.slug).slice(0, 3);
+  const related = services.filter((item) => item.group === service.group && item.slug !== service.slug).slice(0, 3);
   return (
     <PageFrame>
       <PageHero
@@ -852,7 +843,7 @@ export function ServiceDetailPage({ slug }: { slug: string }) {
           <RelatedServices services={related} />
         </div>
       </section>
-      <PageConversionSections content={getServiceConversionContent(service)} />
+      <PageConversionSections content={getServiceConversionContent(service, contact)} />
     </PageFrame>
   );
 }
@@ -909,7 +900,7 @@ const legalAccentStyles: Record<LegalAccent, { chip: string; icon: string; borde
   },
 };
 
-const legalPages: Record<keyof typeof legalPaths, LegalPageConfig> = {
+const legalPages = (contact: SiteContact): Record<keyof typeof legalPaths, LegalPageConfig> => ({
   conditions: {
     title: "Conditions générales",
     description: "Cadre d’utilisation du site et conditions de prestation de LVMR Group en Île-de-France.",
@@ -919,7 +910,7 @@ const legalPages: Record<keyof typeof legalPaths, LegalPageConfig> = {
     highlights: [
       { label: "Périmètre", value: "Site lvmr-group.fr & prestations LVMR Premium · Environnement" },
       { label: "Engagement", value: "Aucune intervention sans devis validé au préalable" },
-      { label: "Zone", value: "Île-de-France · siège à Saint-Germain-en-Laye" },
+      { label: "Zone", value: `Île-de-France · siège à ${contact.city}` },
     ],
     accent: "gold",
     updatedAt: "août 2026",
@@ -1038,10 +1029,10 @@ const legalPages: Record<keyof typeof legalPaths, LegalPageConfig> = {
         id: "responsable",
         title: "Qui traite vos données",
         icon: Building2,
-        body: "LVMR Group, 30 bis rue du Vieil Abreuvoir, 78100 Saint-Germain-en-Laye, est responsable du traitement des données collectées via ce site.",
+        body: `LVMR Group, ${fullAddress(contact)}, est responsable du traitement des données collectées via ce site.`,
         bullets: [
-          "Téléphone : 06 71 84 93 41",
-          "E-mail : contact@lvmr-premium.fr · contact@lvmr-environnement.fr",
+          `Téléphone : ${contact.phone}`,
+          `E-mail : ${contact.emailPremium} · ${contact.emailEnvironnement}`,
         ],
       },
       {
@@ -1110,8 +1101,8 @@ const legalPages: Record<keyof typeof legalPaths, LegalPageConfig> = {
     heroTitle: <>Transparence sur <span className="hero-stroke">l’éditeur.</span></>,
     intro: "Identité de l’éditeur, hébergement et cadre de responsabilité du site LVMR Group.",
     highlights: [
-      { label: "Éditeur", value: "LVMR Group · Saint-Germain-en-Laye" },
-      { label: "Contact", value: "06 71 84 93 41" },
+      { label: "Éditeur", value: `LVMR Group · ${contact.city}` },
+      { label: "Contact", value: contact.phone },
     ],
     accent: "neutral",
     updatedAt: "août 2026",
@@ -1124,24 +1115,24 @@ const legalPages: Record<keyof typeof legalPaths, LegalPageConfig> = {
         id: "editeur",
         title: "Éditeur du site",
         icon: Building2,
-        body: "Le site lvmr-group.fr est édité par LVMR Group — 30 bis rue du Vieil Abreuvoir, 78100 Saint-Germain-en-Laye.",
+        body: `Le site lvmr-group.fr est édité par LVMR Group — ${fullAddress(contact)}.`,
         bullets: [
-          "Téléphone : 06 71 84 93 41",
-          "E-mail : contact@lvmr-premium.fr · contact@lvmr-environnement.fr",
-          "Forme juridique, capital social et immatriculation : informations à compléter avant publication définitive.",
+          `Téléphone : ${contact.phone}`,
+          `E-mail : ${contact.emailPremium} · ${contact.emailEnvironnement}`,
+          contact.legalIdentity,
         ],
       },
       {
         id: "publication",
         title: "Responsable de publication",
         icon: FileText,
-        body: "Le responsable de la publication est le représentant légal de LVMR Group.",
+        body: contact.legalPublisher,
       },
       {
         id: "hebergement",
         title: "Hébergement",
         icon: Layers,
-        body: "Coordonnées de l’hébergeur de production (nom, adresse, site web) à insérer après confirmation du prestataire retenu.",
+        body: contact.legalHost,
       },
       {
         id: "propriete",
@@ -1203,7 +1194,7 @@ const legalPages: Record<keyof typeof legalPaths, LegalPageConfig> = {
       },
     ],
   },
-};
+});
 
 function LegalHighlightsBand({ highlights, accent }: { highlights: LegalPageConfig["highlights"]; accent: LegalAccent }) {
   const styles = legalAccentStyles[accent];
@@ -1227,6 +1218,7 @@ function LegalHighlightsBand({ highlights, accent }: { highlights: LegalPageConf
 }
 
 function LegalDocumentBody({ config }: { config: LegalPageConfig }) {
+  const { contact } = useSiteContent();
   const styles = legalAccentStyles[config.accent];
 
   return (
@@ -1296,8 +1288,8 @@ function LegalDocumentBody({ config }: { config: LegalPageConfig }) {
                 <p className="mt-1 text-[13px] text-[#424242]">Notre équipe vous répond du lundi au samedi.</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <a href="tel:+33671849341" className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[#202020]/10 bg-white px-4 text-[12px] font-extrabold text-[#202020] transition hover:border-[#ffc547]/40">
-                  <Phone size={14} className="text-[#b07e2b]" /> 06 71 84 93 41
+                <a href={`tel:${internationalPhone(contact.phone)}`} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[#202020]/10 bg-white px-4 text-[12px] font-extrabold text-[#202020] transition hover:border-[#ffc547]/40">
+                  <Phone size={14} className="text-[#b07e2b]" /> {contact.phone}
                 </a>
                 <Link href="/contact" className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-[#202020] px-4 text-[12px] font-extrabold text-white transition hover:bg-[#424242]">
                   Nous écrire <ArrowRight size={14} />
@@ -1316,26 +1308,28 @@ function LegalDocumentBody({ config }: { config: LegalPageConfig }) {
 }
 
 export function LegalPage({ type }: { type: keyof typeof legalPaths }) {
-  const config = legalPages[type];
+  const { contact, pages } = useSiteContent();
+  const config = legalPages(contact)[type];
   usePageMeta({ title: `${config.title} — LVMR Group`, description: config.description, path: legalPaths[type] });
   return (
     <PageFrame>
       <PageHero logo={brandSet.groupHorizontal} eyebrow={config.eyebrow} title={config.heroTitle} intro={config.intro} />
       <LegalHighlightsBand highlights={config.highlights} accent={config.accent} />
       <LegalDocumentBody config={config} />
-      <PageConversionSections content={pageConversionContent.contact} />
+      <PageConversionSections content={{ ...pageConversionContent.contact, faqs: pages.contact.faqs }} />
     </PageFrame>
   );
 }
 
 export function NotFoundPage() {
+  const page = useSiteContent().pages.contact;
   usePageMeta({ title: "Page introuvable — LVMR Group", description: "La page demandée n’a pas été trouvée.", path: "/404" });
   return (
     <PageFrame>
       <PageHero eyebrow="404" title={<>Cette page <span className="hero-stroke">reste à trouver.</span></>} intro="Le lien que vous avez suivi ne mène plus ici. Revenez à l’accueil ou découvrez les expertises LVMR Group.">
         <Link href="/" className="mt-8 inline-flex min-h-[52px] items-center gap-2 rounded-[10px] bg-[#ffc547] px-7 text-[13px] font-extrabold text-[#202020] shadow-[0_12px_32px_rgba(255,197,71,.28)] transition hover:-translate-y-0.5 hover:bg-[#b07e2b]">Retour à l’accueil <ArrowRight size={15} /></Link>
       </PageHero>
-      <PageConversionSections content={pageConversionContent.contact} />
+      <PageConversionSections content={{ ...pageConversionContent.contact, faqs: page.faqs }} />
     </PageFrame>
   );
 }

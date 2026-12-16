@@ -5,6 +5,8 @@ import { ReactNode, useEffect, useState } from "react";
 import { ArrowRight, ChevronRight, Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { internationalPhone } from "@/lib/contact";
 import { brandSet } from "@/lib/site";
 import { ogImagePath } from "@/lib/site-url";
 import { useSiteHeaderScroll } from "@/lib/useSiteHeaderScroll";
@@ -15,6 +17,7 @@ const nav = [
   ["LVMR Premium", "/premium"],
   ["LVMR Environnement", "/environnement"],
   ["Nos réalisations", "/realisations"],
+  ["Blog", "/blog"],
   ["Contact", "/contact"],
 ];
 
@@ -79,6 +82,7 @@ export function usePageMeta({ title, description, path, schema }: { title: strin
 }
 
 export function SiteHeader() {
+  const { contact } = useSiteContent();
   const [open, setOpen] = useState(false);
   const location = usePathname();
   const { scrolled, hidden } = useSiteHeaderScroll(open);
@@ -87,13 +91,13 @@ export function SiteHeader() {
     <header className="site-header" data-scrolled={scrolled || open} data-hidden={hidden && !open}>
       <div className="site-header-bar">
         <Link href="/" aria-label="Accueil" className="shrink-0"><BrandMark pathname={location} /></Link>
-        <nav className="hidden shrink-0 items-center gap-0.5 rounded-full bg-[#202020]/[0.04] p-1 lg:flex" aria-label="Navigation">
+        <nav className="hidden shrink-0 items-center gap-0.5 rounded-full bg-[#202020]/[0.04] p-1 min-[1180px]:flex" aria-label="Navigation">
           {nav.map(([label, href]) => (
             <Link key={href} href={href} className="nav-link" data-active={location === href}>{label}</Link>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <a href="tel:+33671849341" className="hidden whitespace-nowrap items-center gap-1.5 px-2 text-[12px] font-bold text-[#202020] xl:inline-flex"><Phone size={14} className="text-[#6b6b6b]" />06 71 84 93 41</a>
+          <a href={`tel:${internationalPhone(contact.phone)}`} className="hidden whitespace-nowrap items-center gap-1.5 px-2 text-[12px] font-bold text-[#202020] min-[1320px]:inline-flex"><Phone size={14} className="text-[#6b6b6b]" />{contact.phone}</a>
           <Link
             href="/devis"
             className="hidden min-h-11 shrink-0 whitespace-nowrap items-center gap-2 rounded-full bg-[#ffc547] px-5 text-[13px] font-bold text-[#202020] shadow-[0_8px_22px_rgba(255,197,71,.35)] transition hover:bg-[#b07e2b] lg:inline-flex"
@@ -102,7 +106,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-full bg-[#202020] text-white lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full bg-[#202020] text-white min-[1180px]:hidden"
             aria-label={open ? "Fermer" : "Menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -131,7 +135,7 @@ export function SiteHeader() {
           >
             Obtenir un devis <ArrowRight size={14} />
           </Link>
-          <a href="tel:+33671849341" className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[#202020]/10 text-[13px] font-bold text-[#202020]"><Phone size={14} />06 71 84 93 41</a>
+          <a href={`tel:${internationalPhone(contact.phone)}`} className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[#202020]/10 text-[13px] font-bold text-[#202020]"><Phone size={14} />{contact.phone}</a>
         </div>
       )}
     </header>
@@ -185,6 +189,7 @@ export function PageHero({ eyebrow, title, intro, image, backgroundImage, logo, 
 }
 
 export function CTASection({ title = <>Un besoin spécifique ? Parlons-en.</>, text = "Chaque espace et chaque contrainte sont différents." }: { dark?: boolean; title?: ReactNode; text?: string }) {
+  const { contact } = useSiteContent();
   return (
     <section className="bg-[#f5f5f5] py-10 sm:py-14">
       <div className="container">
@@ -217,7 +222,7 @@ export function CTASection({ title = <>Un besoin spécifique ? Parlons-en.</>, t
               >
                 Demander un devis <span className="grid h-10 w-10 place-items-center rounded-full bg-[#ffc547] text-[#202020] transition group-hover:translate-x-0.5"><ArrowRight size={15} /></span>
               </Link>
-              <a href="tel:+33671849341" className="inline-flex min-h-[48px] items-center gap-2 px-2 text-[12px] font-extrabold text-[#202020] transition hover:text-[#6b6b6b]"><Phone size={15} />06 71 84 93 41</a>
+              <a href={`tel:${internationalPhone(contact.phone)}`} className="inline-flex min-h-[48px] items-center gap-2 px-2 text-[12px] font-extrabold text-[#202020] transition hover:text-[#6b6b6b]"><Phone size={15} />{contact.phone}</a>
             </div>
           </div>
         </div>
@@ -227,6 +232,7 @@ export function CTASection({ title = <>Un besoin spécifique ? Parlons-en.</>, t
 }
 
 export function SiteFooter() {
+  const { contact } = useSiteContent();
   return (
     <footer className="relative overflow-hidden bg-[#181818] text-white">
       <div className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#ffc547]/7 blur-[140px]" aria-hidden />
@@ -263,7 +269,7 @@ export function SiteFooter() {
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#ffc547] text-[#202020] transition duration-300 group-hover:rotate-[-8deg] group-hover:scale-105"><ArrowRight size={18} /></span>
               </div>
             </Link>
-            <a href="tel:+33671849341" className="mt-5 inline-flex items-center gap-3 text-[13px] font-extrabold text-white transition hover:text-[#ffc547]"><Phone size={15} className="text-[#ffc547]" />06 71 84 93 41</a>
+            <a href={`tel:${internationalPhone(contact.phone)}`} className="mt-5 inline-flex items-center gap-3 text-[13px] font-extrabold text-white transition hover:text-[#ffc547]"><Phone size={15} className="text-[#ffc547]" />{contact.phone}</a>
           </div>
         </div>
 
@@ -276,7 +282,7 @@ export function SiteFooter() {
             ))}
           </nav>
           <div className="mt-8 flex flex-col justify-between gap-4 text-[10px] uppercase tracking-[.11em] text-white/28 sm:flex-row sm:items-center">
-            <span>© {new Date().getFullYear()} LVMR Group · Saint-Germain-en-Laye</span>
+            <span>© {new Date().getFullYear()} LVMR Group · {contact.city}</span>
             <div className="flex flex-wrap gap-5 normal-case tracking-normal">
             <Link href="/conditions-generales" className="hover:text-white/70">Conditions générales</Link>
             <Link href="/confidentialite" className="hover:text-white/70">Politique de confidentialité</Link>

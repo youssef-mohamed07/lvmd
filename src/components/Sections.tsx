@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { ArrowRight, Briefcase, Bug, Building2, Check, ClipboardList, Clock3, Factory, FileCheck2, FileText, Flame, Hammer, HeartPulse, Home, Landmark, MapPin, MessagesSquare, ScrollText, ShieldCheck, Sparkles, Star, Store, UserCheck, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
-import { clientReferences, extractionReasons, imageSet, processSteps, ServiceItem } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { extractionReasons, imageSet, processSteps, ServiceItem } from "@/lib/site";
 
 export function SectionHead({ eyebrow, title, intro, dark = false, accentColor }: { eyebrow: string; title: React.ReactNode; intro?: string; dark?: boolean; accentColor?: string }) {
   const eyebrowColor = dark ? "#f1f1f1" : (accentColor || "#6b6b6b");
@@ -24,6 +25,8 @@ export function SectionHead({ eyebrow, title, intro, dark = false, accentColor }
 }
 
 export function ClientLogosSection() {
+  const { clients } = useSiteContent();
+  if (clients.length === 0) return null;
   return (
     <section className="bg-white py-14 sm:py-20" aria-labelledby="client-references-title">
       <div className="container">
@@ -38,8 +41,8 @@ export function ClientLogosSection() {
           <div className="client-logo-track">
             {[0, 1].map((copy) => (
               <ul key={copy} className="client-logo-group" aria-hidden={copy === 1 ? true : undefined}>
-                {clientReferences.map((client) => (
-                  <li key={`${copy}-${client.name}`} className="group flex min-h-[170px] w-[180px] shrink-0 flex-col items-center justify-between rounded-[20px] border border-[#202020]/8 bg-[#f8f8f8] p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-[#202020]/18 hover:bg-white hover:shadow-[0_16px_38px_rgba(32,32,32,.08)] sm:w-[210px]">
+                {clients.map((client, index) => (
+                  <li key={`${copy}-${index}`} className="group flex min-h-[170px] w-[180px] shrink-0 flex-col items-center justify-between rounded-[20px] border border-[#202020]/8 bg-[#f8f8f8] p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-[#202020]/18 hover:bg-white hover:shadow-[0_16px_38px_rgba(32,32,32,.08)] sm:w-[210px]">
                     <div className="flex min-h-[88px] w-full items-center justify-center">
                       <img src={client.logo} alt={copy === 0 ? client.name : ""} className="max-h-[74px] max-w-full object-contain mix-blend-multiply" />
                     </div>
@@ -243,6 +246,7 @@ export function ValueBento() {
 
 /* IDF coverage — dark coverage card: anchor point, department tiles, confirmation strip. */
 export function ZoneSection() {
+  const { contact } = useSiteContent();
   const zones = [
     { code: "75", name: "Paris" },
     { code: "77", name: "Seine-et-Marne" },
@@ -260,7 +264,7 @@ export function ZoneSection() {
         <SectionHead
           eyebrow="Zone d’intervention"
           title={<>Ancrés localement, mobiles en Île-de-France.</>}
-          intro="Saint-Germain-en-Laye est notre point d’ancrage. Les huit départements franciliens constituent notre terrain d’intervention naturel."
+          intro={`${contact.city} est notre point d’ancrage. Les huit départements franciliens constituent notre terrain d’intervention naturel.`}
         />
 
         <div className="relative mt-10 overflow-hidden rounded-[26px] border border-white/10 bg-[#202020] shadow-[0_28px_80px_rgba(32,32,32,.18)]">
@@ -271,7 +275,7 @@ export function ZoneSection() {
           <div className="relative flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-center sm:px-7">
             <span className="inline-flex items-center gap-2 self-start rounded-full border border-[#ffc547]/30 bg-[#ffc547]/10 px-4 py-2 text-[12px] font-extrabold text-[#ffc547] backdrop-blur-md">
               <MapPin size={13} strokeWidth={2.2} />
-              Saint-Germain-en-Laye · point d’ancrage
+              {contact.city} · point d’ancrage
             </span>
             <p className="text-[10px] font-bold uppercase tracking-[.14em] text-white/40">08 départements couverts</p>
           </div>
@@ -528,29 +532,13 @@ export function SectorsSection() {
 }
 
 /* Client voices — editorial spotlight with selectable testimonials. */
+const voiceAccents = ["#ffc547", "#f1f1f1", "#7ebcab"];
+
 export function TestimonialsSection() {
-  const voices = [
-    {
-      quote: "Les parties communes sont tenues et les résidents ne s’aperçoivent de rien. C’est exactement ce que nous attendons.",
-      role: "Syndic de copropriété",
-      place: "Yvelines",
-      accent: "#ffc547",
-    },
-    {
-      quote: "Intervention rapide, méthode claire et compte rendu précis à la fin. On sait ce qui a été fait, et comment.",
-      role: "Responsable de site tertiaire",
-      place: "Paris",
-      accent: "#f1f1f1",
-    },
-    {
-      quote: "Après le sinistre, l’équipe a remis le local en état sans ajouter de stress à une situation déjà compliquée.",
-      role: "Gérant de commerce",
-      place: "Essonne",
-      accent: "#7ebcab",
-    },
-  ] as const;
+  const { testimonials: voices } = useSiteContent();
   const [active, setActive] = useState(0);
-  const voice = voices[active];
+  if (voices.length === 0) return null;
+  const voice = voices[Math.min(active, voices.length - 1)];
 
   return (
     <section className="relative overflow-hidden bg-[#202020] py-14 sm:py-20">
@@ -578,7 +566,7 @@ export function TestimonialsSection() {
                     <Star key={index} size={10} className="fill-[#ffc547] text-[#ffc547]" />
                   ))}
                 </span>
-                <span className="text-[9px] font-bold uppercase tracking-[.14em] text-white/35">Retour terrain · 0{active + 1}/03</span>
+                <span className="text-[9px] font-bold uppercase tracking-[.14em] text-white/35">Retour terrain · 0{active + 1}/0{voices.length}</span>
               </div>
 
               <blockquote className="display-font mt-4 text-[clamp(1.15rem,2.2vw,1.55rem)] leading-[1.22] tracking-[-0.025em] text-white">
@@ -588,7 +576,7 @@ export function TestimonialsSection() {
               <figcaption className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
                 <div>
                   <p className="text-[13px] font-extrabold text-white">{voice.role}</p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.11em]" style={{ color: voice.accent }}>
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.11em]" style={{ color: voiceAccents[active % voiceAccents.length] }}>
                     <MapPin size={11} strokeWidth={2.2} />
                     {voice.place}
                   </p>
@@ -597,16 +585,16 @@ export function TestimonialsSection() {
             </div>
           </article>
 
-          <div className="flex flex-row gap-2 lg:flex-col">
+          <div className="flex flex-row flex-wrap gap-2 lg:flex-col lg:flex-nowrap">
             {voices.map((item, index) => {
               const isActive = active === index;
               return (
                 <button
-                  key={item.role}
+                  key={index}
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setActive(index)}
-                  className={`group relative flex-1 overflow-hidden rounded-[16px] border px-3 py-3 text-left transition duration-300 sm:px-4 lg:flex-none ${
+                  className={`group relative grow basis-[30%] overflow-hidden rounded-[16px] border px-3 py-3 text-left transition duration-300 sm:px-4 lg:grow-0 lg:basis-auto ${
                     isActive
                       ? "border-[#ffc547]/35 bg-white/[0.08]"
                       : "border-white/10 bg-white/[0.02] hover:border-white/18 hover:bg-white/[0.05]"
@@ -616,7 +604,7 @@ export function TestimonialsSection() {
                     className={`absolute inset-y-0 left-0 w-[2px] origin-top transition duration-300 ${
                       isActive ? "scale-y-100" : "scale-y-0 group-hover:scale-y-100"
                     }`}
-                    style={{ backgroundColor: item.accent }}
+                    style={{ backgroundColor: voiceAccents[index % voiceAccents.length] }}
                     aria-hidden
                   />
                   <p className={`pl-1 text-[9px] font-bold uppercase tracking-[.12em] ${isActive ? "text-[#ffc547]" : "text-white/30"}`}>

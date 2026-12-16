@@ -1,7 +1,7 @@
 /* LVMR Atelier Parisien route: the homepage remains the cinematic editorial entry point. */
 import type { Metadata } from "next";
 import { Home } from "@/components/ClientRoutes";
-import { defaultDescription, getSiteUrl, siteName } from "@/lib/site-url";
+import { defaultDescription, getSiteUrl, ogImagePath, siteName } from "@/lib/site-url";
 
 const title = `${siteName} — Propreté & Environnement`;
 
@@ -16,11 +16,13 @@ export const metadata: Metadata = {
     siteName,
     locale: "fr_FR",
     type: "website",
+    images: [ogImagePath],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description: defaultDescription,
+    images: [ogImagePath],
   },
 };
 

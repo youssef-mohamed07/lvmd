@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import GlobalCursor from "@/components/GlobalCursor";
+import { SiteContentProvider } from "@/components/SiteContentProvider";
+import { internationalPhone } from "@/lib/contact";
+import { getSiteOverrides } from "@/lib/server/site-content";
+import { buildSiteContent } from "@/lib/site-content";
 import { defaultDescription, getSiteUrl, ogImagePath, siteName } from "@/lib/site-url";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
+
+/* Saving in the dashboard refreshes every page at once. This is the safety net for a build that could not read the database. */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -15,7 +22,6 @@ export const metadata: Metadata = {
   },
   openGraph: {
     siteName,
-    url: siteUrl,
     title: "LVMR Group | L'excellence en toutes circonstances",
     description: defaultDescription,
     type: "website",
@@ -38,7 +44,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const overrides = await getSiteOverrides();
+  const { contact } = buildSiteContent(overrides);
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -48,12 +56,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     description: defaultDescription,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "30 bis rue du Vieil Abreuvoir",
-      addressLocality: "Saint-Germain-en-Laye",
-      postalCode: "78100",
+      streetAddress: contact.street,
+      addressLocality: contact.city,
+      postalCode: contact.postalCode,
       addressCountry: "FR",
     },
-    telephone: "+33671849341",
+    telephone: internationalPhone(contact.phone),
     areaServed: "Île-de-France",
   };
 
@@ -62,9 +70,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }}
         />
-        {children}
+        <SiteContentProvider overrides={overrides}>{children}</SiteContentProvider>
         <GlobalCursor />
       </body>
     </html>

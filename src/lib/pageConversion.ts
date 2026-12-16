@@ -1,4 +1,5 @@
-import { ServiceItem } from "@/lib/site";
+import { fillContact, type SiteContact } from "./contact";
+import type { ServiceItem } from "./site";
 
 export type FaqItem = { q: string; a: string };
 
@@ -19,7 +20,7 @@ export type PageConversionContent = {
 const sharedFaqs = {
   zone: {
     q: "Zone d’intervention",
-    a: "Basé à Saint-Germain-en-Laye, LVMR Group intervient principalement à Paris et en Île-de-France. Les autres demandes sont étudiées selon leur nature.",
+    a: "Basé à {ville}, LVMR Group intervient principalement à Paris et en Île-de-France. Les autres demandes sont étudiées selon leur nature.",
   },
   devis: {
     q: "Comment est préparé le devis ?",
@@ -27,7 +28,7 @@ const sharedFaqs = {
   },
   urgent: {
     q: "Une demande urgente ?",
-    a: "Contactez directement notre équipe au 06 71 84 93 41. Nous évaluons la priorité et nos possibilités d’intervention dans les meilleurs délais.",
+    a: "Contactez directement notre équipe au {telephone}. Nous évaluons la priorité et nos possibilités d’intervention dans les meilleurs délais.",
   },
   documents: {
     q: "Quels documents sont remis ?",
@@ -190,7 +191,7 @@ export const pageConversionContent = {
 
 export type PageConversionKey = keyof typeof pageConversionContent;
 
-export function getServiceConversionContent(service: ServiceItem): PageConversionContent {
+export function getServiceConversionContent(service: ServiceItem, contact: SiteContact): PageConversionContent {
   const pole = service.group === "premium" ? "Premium" : "Environnement";
   const relatedChips: NeedChip[] = service.idealFor.slice(0, 3).map((label, index) => ({
     id: `ideal-${index}`,
@@ -200,13 +201,13 @@ export function getServiceConversionContent(service: ServiceItem): PageConversio
 
   return {
     faqTitle: `Avant de parler de ${service.shortTitle.toLowerCase()}.`,
-    faqs: [
+    faqs: fillContact<FaqItem[]>([
       { q: "Périmètre de cette prestation", a: service.description },
       { q: "Pour quels lieux ?", a: `Cette intervention concerne notamment : ${service.idealFor.join(", ")}. Le périmètre exact se précise avec le contexte du site.` },
       sharedFaqs.devis,
       service.group === "environnement" ? sharedFaqs.urgent : { q: "Organisation sur site occupé", a: "L’intervention est planifiée selon vos horaires, la fréquentation des lieux et les contraintes d’accès identifiées lors de l’échange initial." },
       sharedFaqs.zone,
-    ],
+    ], contact),
     devisTitle: "Parler de ce besoin.",
     devisIntro: `Trois étapes pour qualifier une demande ${pole} — ${service.shortTitle.toLowerCase()}.`,
     defaultNeed: `${service.shortTitle} — ${service.kicker}`,

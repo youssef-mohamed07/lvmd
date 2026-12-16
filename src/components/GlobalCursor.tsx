@@ -1,10 +1,16 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const particleCount = 6;
 
+/* Decoration for visitors: it would only get in the way of the dashboard. */
 export default function GlobalCursor() {
+  return usePathname().startsWith("/admin") ? null : <CursorTrail />;
+}
+
+function CursorTrail() {
   const trailRef = useRef<HTMLDivElement>(null);
   const particleRefs = useRef<Array<HTMLSpanElement | null>>([]);
 

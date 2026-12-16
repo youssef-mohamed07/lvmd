@@ -4,7 +4,10 @@ import { FormEvent, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronDown, ChevronLeft, Loader2, Upload } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { QUOTE_FILE_ACCEPT } from "@/lib/devis";
 import { imageSet } from "@/lib/site";
+import { sendQuote, useQuoteFiles } from "@/lib/useQuoteFiles";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { PageConversionContent } from "@/lib/pageConversion";
 
 const fieldClass =
@@ -99,7 +102,8 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
   const [formRhythm, setFormRhythm] = useState("");
   const [formMessage, setFormMessage] = useState("");
   const [formConsent, setFormConsent] = useState(false);
-  const [formFiles, setFormFiles] = useState<string[]>([]);
+  const { contact } = useSiteContent();
+  const quoteFiles = useQuoteFiles({ replace: true });
   const formHoneypotRef = useRef<HTMLInputElement>(null);
 
   const selectedChip = content.needChips.find((item) => item.id === needId);
@@ -135,7 +139,7 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
     setFormStep(0);
     setFormError("");
     setFormConsent(false);
-    setFormFiles([]);
+    quoteFiles.clear();
     setFormMessage("");
     setFormAddress("");
     setFormSurface("");
@@ -167,7 +171,6 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
       surface: formSurface.trim(),
       rhythm: formRhythm,
       message: formMessage.trim(),
-      files: formFiles,
       consent: formConsent,
       website: formHoneypotRef.current?.value || "",
       source: content.source,
@@ -175,26 +178,16 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
 
     setFormError("");
     setFormLoading(true);
-    try {
-      const response = await fetch("/api/devis", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-      if (!response.ok || !result?.ok) {
-        setFormError(result?.error ?? "L’envoi a échoué. Réessayez ou appelez le 06 71 84 93 41.");
-        return;
-      }
-      setFormSent(true);
-      toast.success("Votre demande a bien été envoyée.", {
-        description: "Un membre de l’équipe LVMR reviendra vers vous.",
-      });
-    } catch {
-      setFormError("Impossible de contacter le serveur. Réessayez ou appelez le 06 71 84 93 41.");
-    } finally {
-      setFormLoading(false);
+    const result = await sendQuote(payload, quoteFiles.files, contact.phone);
+    setFormLoading(false);
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
     }
+    setFormSent(true);
+    toast.success("Votre demande a bien été envoyée.", {
+      description: "Un membre de l’équipe LVMR reviendra vers vous.",
+    });
   };
 
   return (
@@ -369,8 +362,8 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
                         <span className="mb-2 block text-[12px] font-semibold text-[#202020]">Photographies ou documents</span>
                           <span className={`${fieldClass} relative flex min-h-[50px] cursor-pointer items-center gap-2.5 text-[13px] text-[#424242]`}>
                             <Upload size={15} className="shrink-0 text-[#6b6b6b]" />
-                            <span className="truncate">{formFiles.length > 0 ? formFiles.join(", ") : "Ajouter des photos (optionnel)"}</span>
-                            <input type="file" multiple accept="image/*,.pdf" className="absolute inset-0 cursor-pointer opacity-0" onChange={(event) => setFormFiles(Array.from(event.target.files ?? []).map((file) => file.name))} />
+                            <span className="truncate">{quoteFiles.preparing ? "Préparation des fichiers…" : quoteFiles.files.length > 0 ? quoteFiles.files.map((file) => file.name).join(", ") : "Photos ou PDF, 4 Mo au total (optionnel)"}</span>
+                            <input type="file" multiple accept={QUOTE_FILE_ACCEPT} className="absolute inset-0 cursor-pointer opacity-0" onChange={async (event) => setFormError(await quoteFiles.add(event.target.files))} />
                           </span>
                         </label>
                       <label className="block">
@@ -395,7 +388,7 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
                       <ChevronLeft size={16} /> Retour
                     </button>
                   ) : (
-                    <p className="text-[12px] leading-5 text-[#9f9f9f]">Saint-Germain-en-Laye · Île-de-France</p>
+                    <p className="text-[12px] leading-5 text-[#9f9f9f]">{contact.city} · Île-de-France</p>
                   )}
 
                   {formStep < devisSteps.length - 1 ? (
@@ -403,7 +396,7 @@ export function PageDevisForm({ content }: { content: PageConversionContent }) {
                       Continuer <ArrowRight size={15} />
                     </button>
                   ) : (
-                    <button type="submit" disabled={formLoading} className="btn btn-primary min-h-[48px] rounded-2xl px-5 disabled:opacity-60">
+                    <button type="submit" disabled={formLoading || quoteFiles.preparing} className="btn btn-primary min-h-[48px] rounded-2xl px-5 disabled:opacity-60">
                       {formLoading ? (
                         <>
                           <Loader2 size={15} className="animate-spin" /> Envoi…
