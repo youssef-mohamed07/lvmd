@@ -2,7 +2,9 @@
 import "server-only";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
-const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+/* Vercel puts a prefix before the name when the database is connected with one: the live project uses LVMR_. */
+const connectionString =
+  process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.LVMR_DATABASE_URL || process.env.LVMR_POSTGRES_URL;
 
 export const isDatabaseConfigured = Boolean(connectionString);
 
